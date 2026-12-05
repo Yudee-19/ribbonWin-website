@@ -228,7 +228,7 @@ export class DemoLogic extends Component {
     var cols = s.cols.map(function (c) { return { apps: c.apps.slice(), w: c.w }; }), g = this.geom(cols, d.VW);
     var mmss = function (x) { return Math.floor(x / 60) + ':' + String(Math.floor(x % 60)).padStart(2, '0'); };
     var initials = function (n) { return n.split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase(); };
-    var win = {}, dock = {};
+    var win = {}, dock = {}, startOrder = ['Mail', 'Browser', 'Code', 'Music', 'Chat', 'Notes'];
     this.APPS.forEach(function (a) {
       var open = self.colOf(cols, a) >= 0, r, z = 1, foc = a === s.focus && open;
       if (!open) { var f = g[s.focus] || { x: 0, w: 400 }; r = { x: f.x + f.w + self.GAP, y: 40, w: Math.round(d.VW * .4), h: self.H - 40 }; }
@@ -240,7 +240,8 @@ export class DemoLogic extends Component {
         op: open ? 1 : 0, pe: open ? 'auto' : 'none',
         filter: foc ? 'none' : 'saturate(.9) brightness(.94)',
         shadow: foc ? '0 0 0 1.5px ' + accent + ', 0 30px 70px -20px rgba(8,10,30,.85)' : '0 0 0 1px rgba(0,0,0,.25), 0 18px 50px -18px rgba(8,10,30,.7)',
-        pick: pick
+        pick: pick,
+        anim: (s.measured && open && startOrder.indexOf(a) >= 0) ? 'rwwinin 760ms cubic-bezier(.22,1,.36,1) ' + (260 + startOrder.indexOf(a) * 90) + 'ms backwards' : 'none'
       };
       dock[a] = { show: open, bg: foc ? 'rgba(255,255,255,0.12)' : 'transparent', barW: foc ? '16px' : (open ? '6px' : '0px'), barBg: foc ? accent : 'rgba(255,255,255,0.55)', pick: pick };
     });
@@ -252,7 +253,7 @@ export class DemoLogic extends Component {
     return {
       accent: accent, stageRef: this.stageRef, chatRef: this.chatRef,
       onKey: function (e) { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); self.takeOver(); self.focusStep(e.key === 'ArrowRight' ? 1 : -1); } },
-      deskH: d.dh + 'px', deskOp: s.measured ? 1 : 0, capBottom: (d.dh + 92) + 'px', spaceW: Math.round(d.VW) + 'px', scale: d.scale,
+      deskH: d.dh + 'px', deskOp: s.measured ? 1 : 0, capAnim: s.measured ? 'rwblurin 800ms cubic-bezier(.22,1,.36,1) 900ms backwards' : 'none', capBottom: (d.dh + 92) + 'px', spaceW: Math.round(d.VW) + 'px', scale: d.scale,
       tr: (this.reduced() || !s.animReady) ? 'none' : 'transform 620ms cubic-bezier(.23,1,.32,1), width 620ms cubic-bezier(.23,1,.32,1), height 620ms cubic-bezier(.23,1,.32,1), opacity 320ms ease, filter 260ms ease, box-shadow 260ms ease',
       win: win, dock: dock, fingers: s.fingers,
       capKeys: s.capKeys.map(function (k) { return { touch: k === 'touch', key: k !== 'touch', label: k }; }),
