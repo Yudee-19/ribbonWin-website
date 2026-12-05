@@ -11,6 +11,7 @@ Built with [Astro](https://astro.build) and [Preact](https://preactjs.com). The 
 npm install
 npm run dev      # http://localhost:4321
 npm run build    # static site in dist/
+npm run deploy   # build and publish to Cloudflare Pages
 npm run preview  # serve the built site
 ```
 
@@ -35,4 +36,12 @@ npm run preview  # serve the built site
 
 ## Deploy
 
-Any static host works. Cloudflare Pages: build command `npm run build`, output folder `dist`.
+The site is hosted on Cloudflare Pages (project `ribbonwin`) at https://ribbonwin.yudee.dev.
+Deploys are manual, from your machine:
+
+```powershell
+npx wrangler login   # once; approve in the browser
+npm run deploy       # builds the site and uploads dist/ to Cloudflare Pages
+```
+
+`wrangler.jsonc` belongs to an older Cloudflare Worker copy of the site; `npm run deploy` ignores it.
