@@ -1,0 +1,33 @@
+# Builds the site and publishes it to the Cloudflare Pages project "ribbonwin" on every push to main.
+# Needs one repository secret: CLOUDFLARE_API_TOKEN (Cloudflare › My Profile › API Tokens,
+# template "Edit Cloudflare Workers" or a custom token with "Cloudflare Pages: Edit").
+name: Deploy to Cloudflare Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      # Deploy from a clean folder so the Workers settings file (wrangler.jsonc) isn't picked up.
+      - name: Publish to Cloudflare Pages
+        run: |
+          mkdir -p "$RUNNER_TEMP/site"
+          cp -r dist "$RUNNER_TEMP/site/"
+          cd "$RUNNER_TEMP/site"
+          npx --yes wrangler@4 pages deploy dist --project-name ribbonwin --branch main
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 1a1302ea433a9239705faeab1ed71bb0
