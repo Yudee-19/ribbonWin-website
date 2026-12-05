@@ -4,8 +4,17 @@ import { DemoLogic } from './logic.js';
 // Generated from the Claude Design canvas (LiveDemo board), then kept by hand.
 export default class MessyDesktop extends DemoLogic {
   // The messy desktop needs no timers or autoplay: it only reacts to clicks, drags and keys.
-  componentDidMount() {}
-  componentWillUnmount() {}
+  // Its windows rise in once, the first time the desktop scrolls into view.
+  componentDidMount() {
+    var self = this;
+    if (this.reduced() || typeof IntersectionObserver === 'undefined') { this.setState({ mdIn: true }); return; }
+    this.io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) { self.setState({ mdIn: true }); self.io.disconnect(); }
+    }, { threshold: 0.35 });
+    var target = this.mdEl || (this.base && this.base.querySelector && this.base.querySelector('.rw-md-area')) || this.base;
+    if (target) this.io.observe(target); else this.setState({ mdIn: true });
+  }
+  componentWillUnmount() { if (this.io) this.io.disconnect(); }
 
   render() {
     const v = this.renderVals();
@@ -21,7 +30,7 @@ export default class MessyDesktop extends DemoLogic {
         <div ref={v.mdRef} class="rw-md-area" tabIndex="0" role="group" aria-label="Demo desktop. Drag sideways to slide the strip, click a window to focus it, or use the left and right arrow keys." onKeyDown={v.mdKey} onPointerDown={v.mdDown} onWheel={v.mdWheel} style={`position: absolute; left: 0; right: 0; top: 0; bottom: 40px; touch-action: pan-y; cursor: ${v.mdCursor}; outline: none`}>
           <div class="rw-md-hint" style="position: absolute; z-index: 15; left: 14px; top: 14px; max-width: calc(100% - 28px); padding: 7px 12px; border-radius: 999px; background: rgba(14,20,48,0.62); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); color: #ffffff; font-size: 13px; pointer-events: none">{v.mdHint}</div>
           {(v.mini).map((w, i) => (<Fragment key={i}>
-            <div data-anim onClick={w.pick} style={`position: absolute; left: ${w.l}; top: ${w.t}; width: ${w.w}; height: ${w.h}; z-index: ${w.z}; transition: ${w.tr}; display: flex; flex-direction: column; border-radius: 8px; overflow: hidden; background: ${w.bg}; box-shadow: ${w.shadow}; user-select: none`}>
+            <div data-anim onClick={w.pick} style={`position: absolute; left: ${w.l}; top: ${w.t}; width: ${w.w}; height: ${w.h}; z-index: ${w.z}; opacity: ${w.op}; animation: ${w.ent}; transition: ${w.tr}; display: flex; flex-direction: column; border-radius: 8px; overflow: hidden; background: ${w.bg}; box-shadow: ${w.shadow}; user-select: none`}>
               <div style={`height: 26px; flex: none; display: flex; align-items: center; gap: 7px; padding-left: 10px; font-size: 11px; background: ${w.bar}; color: ${w.barText}`}>{(w.hasLogo) && (<Fragment><img src={w.logo} alt="" style="width: 13px; height: 13px; object-fit: contain" /></Fragment>)}{(w.noLogo) && (<Fragment><span style={`width: 11px; height: 11px; border-radius: 3px; background: ${w.icon}`}></span></Fragment>)}<span style="flex: 1; white-space: nowrap; overflow: hidden">{w.title}</span><span aria-hidden="true" style="padding-right: 10px; letter-spacing: 9px; font-size: 10px">–□✕</span></div>
               <div style="flex: 1; min-height: 0; position: relative; overflow: hidden">
                 {(w.isBrowser) && (<Fragment><div style="padding: 10px 12px"><div style="height: 14px; border-radius: 7px; background: #f0f0f0; margin-bottom: 10px"></div><img src="/images/article-station.jpg" alt="" style="display: block; width: 100%; height: 120px; object-fit: cover; border-radius: 5px" /><div style="font: 700 14px/1.2 Georgia, serif; color: #1d1d1b; margin-top: 8px">Night trains across Europe</div><div style="font: 11px/1.5 Georgia, serif; color: #555555; margin-top: 4px">Fall asleep in Vienna and wake up in Venice.</div></div></Fragment>)}
@@ -38,7 +47,7 @@ export default class MessyDesktop extends DemoLogic {
           </Fragment>))}
         </div>
 
-        <div class="rw-tray" style="position: absolute; z-index: 20; right: 14px; bottom: 52px; width: 300px; max-width: calc(100% - 28px); padding: 16px; border-radius: 10px; background: rgba(243,243,243,0.94); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); box-shadow: 0 0 0 1px rgba(0,0,0,.1), 0 24px 48px -20px rgba(0,0,0,.55); color: #1b1b1b">
+        <div class="rw-tray" data-anim style={`opacity: ${v.mdOp}; animation: ${v.mdTrayAnim}; position: absolute; z-index: 20; right: 14px; bottom: 52px; width: 300px; max-width: calc(100% - 28px); padding: 16px; border-radius: 10px; background: rgba(243,243,243,0.94); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); box-shadow: 0 0 0 1px rgba(0,0,0,.1), 0 24px 48px -20px rgba(0,0,0,.55); color: #1b1b1b`}>
           <div style="display: flex; align-items: center; gap: 10px">
             <svg width="20" height="18" viewBox="0 0 22 20" aria-hidden="true"><rect x="0" y="2" width="6" height="16" rx="2" fill={v.trayIcon} opacity=".6"></rect><rect x="8" y="0" width="8" height="20" rx="2" fill={v.trayIcon}></rect><rect x="18" y="2" width="4" height="16" rx="2" fill={v.trayIcon} opacity=".6"></rect></svg>
             <span style="flex: 1"><span style="display: block; font-size: 14px; font-weight: 600">RibbonWin</span><span style="display: block; font-size: 12px; color: #5c5c5c">{v.trayStatus}</span></span>

@@ -79,7 +79,7 @@ export class DemoLogic extends Component {
       msgs: this.CHAT0.slice(), ti: 0,
       song: 0, pos: 0, typedN: 0, typeDir: 1, noteN: 0, noteDir: 1,
       todos: [true, true, false, false, false],
-      clock: '9:41', date: '', W: 1440, Hs: 900, measured: false, animReady: false, tileMode: 'off', mdFocus: 'Code', mdScroll: 0, mdTop: 'Notes', mdDragging: false
+      clock: '9:41', date: '', W: 1440, Hs: 900, measured: false, animReady: false, tileMode: 'off', mdFocus: 'Code', mdScroll: 0, mdTop: 'Notes', mdDragging: false, mdIn: false
     };
     var self = this;
     this.stageRef = function (el) { self.stage = el; };
@@ -152,6 +152,8 @@ export class DemoLogic extends Component {
         shadow: foc ? '0 0 0 2px #ffc233, 0 18px 40px -18px rgba(10,14,40,.7)' : '0 0 0 1px rgba(0,0,0,.18), 0 18px 40px -18px rgba(10,14,40,.7)',
         hasLogo: !!d.logo, noLogo: !d.logo,
         pick: function () { if (self.justDragged) return; self.mdFocusApp(a); },
+        op: s.mdIn ? 1 : 0,
+        ent: s.mdIn ? 'rwwinin 760ms cubic-bezier(.22,1,.36,1) ' + (80 + (messy[a][4] - 1) * 110) + 'ms backwards' : 'none',
         isBrowser: a === 'Browser', isCode: a === 'Code', isMusic: a === 'Music', isNotes: a === 'Notes', isMail: a === 'Mail' }, d);
     });
   }
@@ -264,6 +266,7 @@ export class DemoLogic extends Component {
       mdKey: function (e) { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); self.mdStep(e.key === 'ArrowRight' ? 1 : -1); } },
       mdDown: function (e) { self.mdPointerDown(e); },
       mdWheel: function (e) { if (s.tileMode !== 'strip') return; var dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : (e.altKey ? e.deltaY : 0); if (!dx) return; var st = self.mdStrip(); self.setState({ mdScroll: Math.max(st.min, Math.min(st.max, s.mdScroll + dx * 0.06)) }); },
+      mdOp: s.mdIn ? 1 : 0, mdTrayAnim: s.mdIn ? 'rwblurin 800ms cubic-bezier(.22,1,.36,1) 650ms backwards' : 'none',
       mdCursor: s.tileMode === 'strip' ? (s.mdDragging ? 'grabbing' : 'grab') : 'default',
       mdHint: { off: 'Messy on purpose. Open the RibbonWin menu in the corner and turn tiling on.', strip: 'Drag sideways to slide the strip. Click a window, or press \u2190 \u2192.', two: 'A layout is on. Pick Strip to go back, or click the taskbar.', four: 'A layout is on. Pick Strip to go back, or click the taskbar.' }[s.tileMode],
       mdDock: ['Mail', 'Browser', 'Code', 'Music', 'Notes'].map(function (a) { var logos = { Mail: '/logos/outlook.svg', Browser: '/logos/edge.svg', Code: '/logos/vscode.svg', Music: '/logos/spotify.svg', Notes: '' }; var on = s.tileMode === 'off' ? a === s.mdTop : (s.tileMode === 'strip' ? a === s.mdFocus : a === 'Code'); return { name: a === 'Mail' ? 'Outlook' : a === 'Browser' ? 'Edge' : a === 'Code' ? 'VS Code' : a === 'Music' ? 'Spotify' : 'Notepad', logo: logos[a], hasLogo: !!logos[a], noLogo: !logos[a], bg: on ? 'rgba(255,255,255,0.14)' : 'transparent', barW: on ? '14px' : '6px', barBg: on ? '#ffc233' : 'rgba(255,255,255,0.55)', pick: function () { self.mdFocusApp(a); } }; }), layoutsMini: this.LAYOUTS.slice(0, 6).map(function (l) { return Object.assign({ bg: '#26305e', cell: '#ffffff' }, l); }),
