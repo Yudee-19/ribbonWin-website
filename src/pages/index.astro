@@ -1,0 +1,23 @@
+---
+import Layout from '../layouts/Layout.astro';
+import HeroDemo from '../components/demo/HeroDemo.jsx';
+import MessyDesktop from '../components/demo/MessyDesktop.jsx';
+import HowItWorks from '../components/HowItWorks.astro';
+import GettingStarted from '../components/GettingStarted.astro';
+import Faq from '../components/Faq.astro';
+import GetIt from '../components/GetIt.astro';
+import Footer from '../components/Footer.astro';
+---
+<Layout>
+  <div class="rw" style="font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; color: #0e1430; background: #f6f3f8">
+    <HeroDemo client:load accent="#ffc233" autoplay={true} />
+    <main id="main">
+      <MessyDesktop client:visible />
+      <HowItWorks />
+      <GettingStarted />
+      <Faq />
+      <GetIt />
+    </main>
+    <Footer />
+  </div>
+</Layout>

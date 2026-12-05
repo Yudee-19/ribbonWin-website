@@ -1,0 +1,58 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import Footer from '../components/Footer.astro';
+---
+<Layout title="Privacy policy" bodyClass="page-doc">
+  <div class="rw doc-page">
+    <SiteHeader current="privacy" />
+    <main id="main" class="rw-doc" style="max-width: 760px; margin: 0 auto; padding: 48px clamp(20px, 5vw, 40px) 96px">
+    <h1 style="margin: 0; font: 700 clamp(36px, 4vw, 52px)/1.05 'Familjen Grotesk', sans-serif; letter-spacing: -0.03em; color: #0e1430">Privacy policy</h1>
+    <p style="margin: 12px 0 0; font-size: 14px; color: #5a607a">Last updated: 5 December 2026</p>
+
+    <div style="margin-top: 32px; padding: 22px 24px; border-radius: 14px; background: #ffffff; box-shadow: 0 0 0 1px #e6e6ee">
+      <p style="margin: 0; font-size: 17px; line-height: 1.65; color: #0e1430"><strong>The short version:</strong> RibbonWin does not collect, send, share or sell any information about you. It never connects to the internet. Everything it saves stays on your PC.</p>
+    </div>
+
+    <h2>Who we are</h2>
+    <p>RibbonWin is a window manager for Windows 11, made by <a href="https://yudee.dev">Yudee</a>. If you have a question about this policy, write to <a href="mailto:7.yudee@gmail.com">7.yudee@gmail.com</a>.</p>
+
+    <h2>What RibbonWin saves on your PC</h2>
+    <p>To work, RibbonWin keeps a few small files in its own folder on your computer:</p>
+    <ul>
+      <li><strong>Your settings</strong> (settings.json): the choices you make in the Settings window, such as shortcuts and window widths.</li>
+      <li><strong>Tour status</strong> (ui-state.json): whether you have already seen the welcome tour.</li>
+      <li><strong>Window positions</strong> (state.json): where your windows were before RibbonWin arranged them, so it can put them back if it closes unexpectedly.</li>
+      <li><strong>A technical log</strong> (log.txt): notes that help fix problems, such as the names of the programs whose windows it arranges and any warnings it showed. It is limited to about 1 MB; one older copy is kept as log.old.txt.</li>
+    </ul>
+    <p>These files never leave your PC. RibbonWin does not upload them, and we cannot see them. If you send us a log file to report a problem, that is your choice, and we use it only to fix the problem.</p>
+    <p>When you uninstall the Microsoft Store version, Windows removes this folder for you.</p>
+
+    <h2>What RibbonWin uses on your PC, and why</h2>
+    <p>Arranging other apps' windows needs some system access. RibbonWin uses it only for the jobs below, and records none of it:</p>
+    <ul>
+      <li><strong>Moving and resizing windows</strong>, and watching when windows open, close or move, so it can keep the strip in order.</li>
+      <li><strong>Keyboard shortcuts</strong> that you can change in Settings. RibbonWin only hears its own shortcuts; it does not read anything else you type.</li>
+      <li><strong>Touchpad movement</strong> from a Precision Touchpad, to recognise three-finger swipes.</li>
+      <li><strong>The mouse wheel while Alt is held</strong>, to slide the strip. Other mouse use is ignored.</li>
+    </ul>
+    <p>RibbonWin does not read what is inside your windows, take screenshots, or track which websites or files you open.</p>
+
+    <h2>The Microsoft Store</h2>
+    <p>RibbonWin is downloaded and updated through the Microsoft Store. Microsoft handles that, and its own <a href="https://privacy.microsoft.com/privacystatement">privacy statement</a> applies to it. We do not receive personal information about you from Microsoft.</p>
+
+    <h2>This website</h2>
+    <p>This website does not use cookies, analytics or tracking, and has no forms. Like any website, the service that hosts it may keep standard access logs (such as IP address, browser type and the time of a visit) for security and to keep the site running.</p>
+
+    <h2>Children</h2>
+    <p>RibbonWin does not collect personal information from anyone, including children.</p>
+
+    <h2>Changes to this policy</h2>
+    <p>If this policy changes, we will update it on this page and change the date at the top.</p>
+
+    <h2>Contact</h2>
+    <p>Questions about privacy: <a href="mailto:7.yudee@gmail.com">7.yudee@gmail.com</a>. You can also find the developer at <a href="https://yudee.dev">yudee.dev</a>, on <a href="https://x.com/yudeeboi">X</a> or on <a href="https://www.linkedin.com/in/yudee19/">LinkedIn</a>.</p>
+  </main>
+    <Footer />
+  </div>
+</Layout>

@@ -1,0 +1,65 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import Footer from '../components/Footer.astro';
+---
+<Layout title="Support" bodyClass="page-doc">
+  <div class="rw doc-page">
+    <SiteHeader current="support" />
+    <main id="main" class="rw-doc" style="max-width: 860px; margin: 0 auto; padding: 48px clamp(20px, 5vw, 40px) 96px">
+    <h1 style="margin: 0; font: 700 clamp(36px, 4vw, 52px)/1.05 'Familjen Grotesk', sans-serif; letter-spacing: -0.03em; color: #0e1430">Support</h1>
+    <p style="margin: 14px 0 0; max-width: 56ch; font-size: 18px; line-height: 1.6; color: #3b4160">Most problems have a quick fix below. If yours doesn't, tell us and we'll help.</p>
+
+    <div style="margin-top: 32px; padding: 22px 24px; border-radius: 14px; background: #ffffff; box-shadow: 0 0 0 1px #e6e6ee, inset 4px 0 0 #ffc233">
+      <h3>Something looks wrong? Put every window back.</h3>
+      <p style="margin: 6px 0 0">Click the RibbonWin icon next to the clock and choose <strong>Quit</strong>, or open <strong>Settings › Help › Put all windows back</strong>. Every window returns to where it was before RibbonWin started.</p>
+    </div>
+
+    <h2>Quick fixes</h2>
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <details style="padding: 4px 22px; border-radius: 14px; background: #ffffff; box-shadow: 0 0 0 1px #e6e6ee">
+        <summary style="cursor: pointer; padding: 16px 0; font-size: 16px; font-weight: 600; color: #0e1430">I can't find the RibbonWin icon</summary>
+        <p style="margin: 0 0 16px">Windows 11 puts new icons in the hidden area. Click the <strong>^</strong> next to the clock. To keep it in view, drag it onto the taskbar, or turn it on under <strong>Windows Settings › Personalization › Taskbar › Other system tray icons</strong>. Opening RibbonWin from the Start menu also opens its Settings.</p>
+      </details>
+      <details style="padding: 4px 22px; border-radius: 14px; background: #ffffff; box-shadow: 0 0 0 1px #e6e6ee">
+        <summary style="cursor: pointer; padding: 16px 0; font-size: 16px; font-weight: 600; color: #0e1430">A shortcut doesn't work</summary>
+        <p style="margin: 0 0 16px">Another app may already use it. RibbonWin shows a notice naming the conflict, and <strong>Settings › Shortcuts</strong> marks it, so you can pick different keys. On some keyboards <kbd>Ctrl</kbd> <kbd>Alt</kbd> works like AltGr and types a letter; Settings warns you when that happens.</p>
+      </details>
+      <details style="padding: 4px 22px; border-radius: 14px; background: #ffffff; box-shadow: 0 0 0 1px #e6e6ee">
+        <summary style="cursor: pointer; padding: 16px 0; font-size: 16px; font-weight: 600; color: #0e1430">Three-finger swipes open Windows' app switcher instead</summary>
+        <p style="margin: 0 0 16px">Windows' own swipes are still on. Open <strong>Windows Settings › Bluetooth &amp; devices › Touchpad › Three-finger gestures</strong> and set <strong>Swipes</strong> to <strong>Nothing</strong>. The welcome tour has a button that takes you there. Swipes need a Precision Touchpad; with a mouse, hold <kbd>Alt</kbd> and turn the wheel.</p>
+      </details>
+      <details style="padding: 4px 22px; border-radius: 14px; background: #ffffff; box-shadow: 0 0 0 1px #e6e6ee">
+        <summary style="cursor: pointer; padding: 16px 0; font-size: 16px; font-weight: 600; color: #0e1430">One app won't get narrow enough and overlaps its neighbour</summary>
+        <p style="margin: 0 0 16px">Some apps have a minimum size. Give that window a wider step with <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>R</kbd>. A fix that makes room for these apps automatically is planned for an update.</p>
+      </details>
+      <details style="padding: 4px 22px; border-radius: 14px; background: #ffffff; box-shadow: 0 0 0 1px #e6e6ee">
+        <summary style="cursor: pointer; padding: 16px 0; font-size: 16px; font-weight: 600; color: #0e1430">I want to see the welcome tour again</summary>
+        <p style="margin: 0 0 16px">Open <strong>Settings › Help › Show the welcome tour again</strong>.</p>
+      </details>
+    </div>
+
+    <h2>Report a problem</h2>
+    <p style="margin: 0">Write to <a href="mailto:7.yudee@gmail.com">7.yudee@gmail.com</a>. It helps a lot if you include:</p>
+    <ol>
+      <li>What you did, what you expected, and what happened instead.</li>
+      <li>Your Windows version, and the RibbonWin version from <strong>Settings › Help</strong>.</li>
+      <li>If you're happy to share it, the file <strong>log.txt</strong>. <strong>Settings › Help › Settings file › Open</strong> takes you to RibbonWin's folder, where it lives. It stays on your PC unless you send it.</li>
+    </ol>
+
+    <h2>System requirements</h2>
+    <ul>
+      <li>Windows 11, version 22H2 or later</li>
+      <li>A Precision Touchpad for three-finger swipes (optional; everything else works with a keyboard and mouse)</li>
+    </ul>
+
+    <h2>About the developer</h2>
+    <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 16px; padding: 20px 22px; border-radius: 14px; background: #ffffff; box-shadow: 0 0 0 1px #e6e6ee">
+      <span aria-hidden="true" style="width: 52px; height: 52px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #26305e; color: #ffffff; font: 700 18px 'Familjen Grotesk', sans-serif">Y</span>
+      <span style="flex: 1; min-width: 0"><span style="display: block; font-size: 17px; font-weight: 600; color: #0e1430">Yudee</span><span style="display: block; font-size: 14px; color: #5a607a">Maker of RibbonWin</span></span>
+      <span style="display: flex; flex-wrap: wrap; gap: 8px"><a href="https://yudee.dev" style="display: inline-flex; align-items: center; min-height: 44px; padding: 10px 16px; border-radius: 10px; font-weight: 600; font-size: 14px; text-decoration: none; background: #0e1430; color: #ffffff">yudee.dev</a><a href="https://x.com/yudeeboi" aria-label="Yudee on X" style="display: inline-flex; align-items: center; min-height: 44px; padding: 10px 16px; border-radius: 10px; font-weight: 600; font-size: 14px; text-decoration: none; background: #ffffff; color: #0e1430; box-shadow: 0 0 0 1px #d6d9e6">X</a><a href="https://www.linkedin.com/in/yudee19/" aria-label="Yudee on LinkedIn" style="display: inline-flex; align-items: center; min-height: 44px; padding: 10px 16px; border-radius: 10px; font-weight: 600; font-size: 14px; text-decoration: none; background: #ffffff; color: #0e1430; box-shadow: 0 0 0 1px #d6d9e6">LinkedIn</a></span>
+    </div>
+  </main>
+    <Footer />
+  </div>
+</Layout>
