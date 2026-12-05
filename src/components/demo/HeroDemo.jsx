@@ -55,7 +55,7 @@ export default class HeroDemo extends DemoLogic {
       </div>
     </div>
 
-    <div class="rw-cap-card" style={`position: absolute; z-index: 5; right: clamp(20px, 4vw, 56px); bottom: ${v.capBottom}; width: min(380px, 40vw); min-width: 280px; color: #ffffff; background: rgba(16,18,42,0.62); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; overflow: hidden; box-shadow: 0 16px 40px -20px rgba(0,0,0,.6)`}>
+    <div class="rw-cap-card" style={`opacity: ${v.deskOp}; transition: opacity 450ms ease; position: absolute; z-index: 5; right: clamp(20px, 4vw, 56px); bottom: ${v.capBottom}; width: min(380px, 40vw); min-width: 280px; color: #ffffff; background: rgba(16,18,42,0.62); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; overflow: hidden; box-shadow: 0 16px 40px -20px rgba(0,0,0,.6)`}>
       <div style="display: flex; gap: 12px; align-items: center; padding: 12px 12px 12px 14px">
         <div style="flex: 1; min-width: 0">
           <div aria-hidden="true" style="display: flex; gap: 4px; align-items: center; min-height: 24px">
@@ -86,7 +86,7 @@ export default class HeroDemo extends DemoLogic {
       <span style="width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,0.85)"></span><span style="width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,0.85)"></span><span style="width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,0.85)"></span>
     </div>
 
-    <div style={`position: absolute; z-index: 3; left: 0; right: 0; bottom: 62px; height: ${v.deskH}`}>
+    <div style={`position: absolute; z-index: 3; left: 0; right: 0; bottom: 62px; height: ${v.deskH}; opacity: ${v.deskOp}; transition: opacity 450ms ease`}>
       <div style={`position: absolute; left: 0; bottom: 0; width: ${v.spaceW}; height: 470px; transform: scale(${v.scale}); transform-origin: 0 100%`}>
 
         {/* ============ Outlook (new Outlook for Windows, light) ============ */}

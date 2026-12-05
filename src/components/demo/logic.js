@@ -79,7 +79,7 @@ export class DemoLogic extends Component {
       msgs: this.CHAT0.slice(), ti: 0,
       song: 0, pos: 0, typedN: 0, typeDir: 1, noteN: 0, noteDir: 1,
       todos: [true, true, false, false, false],
-      clock: '9:41', date: '', W: 1440, Hs: 900, tileMode: 'off', mdFocus: 'Code', mdScroll: 0, mdTop: 'Notes', mdDragging: false
+      clock: '9:41', date: '', W: 1440, Hs: 900, measured: false, animReady: false, tileMode: 'off', mdFocus: 'Code', mdScroll: 0, mdTop: 'Notes', mdDragging: false
     };
     var self = this;
     this.stageRef = function (el) { self.stage = el; };
@@ -198,7 +198,16 @@ export class DemoLogic extends Component {
   }
   setPlaying(p) { clearTimeout(this.demoT); var self = this; this.setState({ playing: p }, function () { if (p) { if (self.state.paused) self.commit({ paused: false }); self.runStep(); } }); }
   takeOver() { if (!this.state.playing) return; clearTimeout(this.demoT); this.setState({ playing: false, step: 0, capKeys: [], capText: "You're driving now. Click a window, use the ← → keys, or press Play demo." }); if (this.state.paused) this.commit({ paused: false }); }
-  measure() { var el = this.stage; var W = el ? el.clientWidth : window.innerWidth, Hs = el ? el.clientHeight : window.innerHeight; if (W && Hs) this.commit({ W: W, Hs: Hs }); }
+  measure() {
+    var el = this.stage, self = this;
+    var W = el ? el.clientWidth : window.innerWidth, Hs = el ? el.clientHeight : window.innerHeight;
+    if (!W || !Hs) return;
+    var first = !this.state.measured;
+    this.commit({ W: W, Hs: Hs, measured: true });
+    // On the first measure the windows jump straight to their real size (no animation),
+    // fade in, and only then start animating their moves.
+    if (first) requestAnimationFrame(function () { requestAnimationFrame(function () { self.setState({ animReady: true }); }); });
+  }
   componentDidMount() {
     var self = this, reduce = this.reduced();
     this.measure(); this.onResize = function () { self.measure(); }; window.addEventListener('resize', this.onResize);
@@ -243,8 +252,8 @@ export class DemoLogic extends Component {
     return {
       accent: accent, stageRef: this.stageRef, chatRef: this.chatRef,
       onKey: function (e) { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); self.takeOver(); self.focusStep(e.key === 'ArrowRight' ? 1 : -1); } },
-      deskH: d.dh + 'px', capBottom: (d.dh + 92) + 'px', spaceW: Math.round(d.VW) + 'px', scale: d.scale,
-      tr: this.reduced() ? 'none' : 'transform 620ms cubic-bezier(.23,1,.32,1), width 620ms cubic-bezier(.23,1,.32,1), height 620ms cubic-bezier(.23,1,.32,1), opacity 320ms ease, filter 260ms ease, box-shadow 260ms ease',
+      deskH: d.dh + 'px', deskOp: s.measured ? 1 : 0, capBottom: (d.dh + 92) + 'px', spaceW: Math.round(d.VW) + 'px', scale: d.scale,
+      tr: (this.reduced() || !s.animReady) ? 'none' : 'transform 620ms cubic-bezier(.23,1,.32,1), width 620ms cubic-bezier(.23,1,.32,1), height 620ms cubic-bezier(.23,1,.32,1), opacity 320ms ease, filter 260ms ease, box-shadow 260ms ease',
       win: win, dock: dock, fingers: s.fingers,
       capKeys: s.capKeys.map(function (k) { return { touch: k === 'touch', key: k !== 'touch', label: k }; }),
       capText: s.capText,
