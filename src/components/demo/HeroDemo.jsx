@@ -7,7 +7,7 @@ export default class HeroDemo extends DemoLogic {
     const v = this.renderVals();
     return (
       <>
-<section ref={v.stageRef} tabIndex="0" onKeyDown={v.onKey} aria-label="RibbonWin demo on a Windows desktop. Use the left and right arrow keys to move between windows." style="position: relative; height: 100vh; min-height: 760px; max-height: 940px; overflow: hidden; background: #26305e; outline: none">
+<section ref={v.stageRef} tabIndex="0" onKeyDown={v.onKey} aria-label="RibbonWin demo on a Windows desktop. Use the left and right arrow keys to move between windows." style="position: relative; height: 100vh; height: 100svh; min-height: 560px; max-height: 1000px; overflow: hidden; background: #26305e; outline: none">
 
     <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%">
       <defs>

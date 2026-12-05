@@ -160,7 +160,8 @@ export class DemoLogic extends Component {
   colOf(cols, a) { for (var i = 0; i < cols.length; i++) if (cols[i].apps.indexOf(a) >= 0) return i; return -1; }
   geom(cols, VW) {
     var self = this, x = 0, g = {};
-    var px = function (f) { return Math.round(Math.max(360, Math.min(1000, f * VW))); };
+    var ref = Math.min(VW, 1280);
+    var px = function (f) { return Math.round(Math.max(340, Math.min(900, f * ref))); };
     cols.forEach(function (c) { var w = px(c.w), n = c.apps.length, h = (self.H - self.GAP * (n - 1)) / n; c.x = x; c.px = w; c.apps.forEach(function (a, k) { g[a] = { x: x, y: k * (h + self.GAP), w: w, h: h }; }); x += w + self.GAP; });
     return g;
   }
