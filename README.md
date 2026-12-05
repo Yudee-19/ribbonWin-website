@@ -44,4 +44,3 @@ npx wrangler login   # once; approve in the browser
 npm run deploy       # builds the site and uploads dist/ to Cloudflare Pages
 ```
 
-`wrangler.jsonc` belongs to an older Cloudflare Worker copy of the site; `npm run deploy` ignores it.
