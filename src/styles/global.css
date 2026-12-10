@@ -19,7 +19,9 @@ a{color:#0f5fb3}a:hover{color:#0e1430}
 @media (max-width:720px){
 .rw-hide-m{display:none!important}
 .rw-hero-copy{max-width:calc(100% - 40px)!important;top:84px!important}
-.rw-hero-copy h1{font-size:40px!important;line-height:1!important}
+/* The headline, the caption card and the desk don't fit one phone screen: the hero grows past it, and dims() keeps the card below the copy. */
+.rw-hero{min-height:800px!important;max-height:none!important}
+.rw-hero-copy h1{font-size:36px!important;line-height:1!important}
 .rw-cap-card{left:16px!important;right:16px!important;width:auto!important;min-width:0!important;padding:10px 12px!important}
 .rw-cap-card p{font-size:13px!important;min-height:2.6em!important}
 .rw-sec{padding-top:72px!important;padding-left:16px!important;padding-right:16px!important}

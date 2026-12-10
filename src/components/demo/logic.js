@@ -79,7 +79,7 @@ export class DemoLogic extends Component {
       msgs: this.CHAT0.slice(), ti: 0,
       song: 0, pos: 0, typedN: 0, typeDir: 1, noteN: 0, noteDir: 1,
       todos: [true, true, false, false, false],
-      clock: '9:41', date: '', W: 1440, Hs: 900, measured: false, animReady: false, tileMode: 'off', mdFocus: 'Code', mdScroll: 0, mdTop: 'Notes', mdDragging: false, mdIn: false
+      clock: '9:41', date: '', W: 1440, Hs: 900, measured: false, animReady: false, tileMode: 'off', mdFocus: 'Code', mdScroll: 0, mdPair: 1, mdTop: 'Notes', mdDragging: false, mdIn: false
     };
     var self = this;
     this.stageRef = function (el) { self.stage = el; };
@@ -97,9 +97,23 @@ export class DemoLogic extends Component {
     if (p.x < scroll + 1) scroll = p.x - 1; else if (p.x + p.w > scroll + 99) scroll = p.x + p.w - 99;
     return Math.max(st.min, Math.min(st.max, scroll));
   }
+  // "2 across" shows two windows at a time; mdPair is the index of the left one (fractional while sliding).
+  mdPairMax() { return this.mdStrip().order.length - 2; }
+  mdPairFor(a, pair) {
+    var i = this.mdStrip().order.indexOf(a);
+    if (i < pair) pair = i; else if (i > pair + 1) pair = i - 1;
+    return Math.max(0, Math.min(this.mdPairMax(), pair));
+  }
+  // Snap a slid pair to whole windows and keep the focus on screen.
+  mdSnapPair() {
+    var s = this.state, st = this.mdStrip(), p = Math.max(0, Math.min(this.mdPairMax(), Math.round(s.mdPair)));
+    var i = st.order.indexOf(s.mdFocus);
+    this.setState({ mdDragging: false, mdPair: p, mdFocus: i === p || i === p + 1 ? s.mdFocus : st.order[p] });
+  }
   mdFocusApp(a) {
     var s = this.state;
     if (s.tileMode === 'off') { this.setState({ mdTop: a }); return; }
+    if (s.tileMode === 'two') { this.setState({ mdFocus: a, mdPair: this.mdPairFor(a, Math.round(s.mdPair)) }); return; }
     if (s.tileMode !== 'strip') { this.setState({ tileMode: 'strip', mdFocus: a, mdScroll: this.mdReveal(a, s.mdScroll) }); return; }
     this.setState({ mdFocus: a, mdScroll: this.mdReveal(a, s.mdScroll) });
   }
@@ -107,22 +121,26 @@ export class DemoLogic extends Component {
     var s = this.state, st = this.mdStrip(), i = st.order.indexOf(s.mdFocus);
     if (s.tileMode === 'off') { this.setState({ tileMode: 'strip' }); return; }
     var n = st.order[Math.max(0, Math.min(st.order.length - 1, i + dir))];
+    if (s.tileMode === 'two') { this.setState({ mdFocus: n, mdPair: this.mdPairFor(n, Math.round(s.mdPair)) }); return; }
     this.setState({ tileMode: 'strip', mdFocus: n, mdScroll: this.mdReveal(n, s.mdScroll) });
   }
   mdPointerDown(e) {
     var s = this.state, self = this;
-    if (s.tileMode !== 'strip' || !this.mdEl || e.button > 0) return;
-    var d = { x: e.clientX, s: s.mdScroll, w: this.mdEl.clientWidth || 1000, moved: false };
+    var two = s.tileMode === 'two';
+    if ((s.tileMode !== 'strip' && !two) || !this.mdEl || e.button > 0) return;
+    var d = { x: e.clientX, s: s.mdScroll, p: s.mdPair, w: this.mdEl.clientWidth || 1000, moved: false };
     var st = this.mdStrip();
     var move = function (ev) {
       var dx = ev.clientX - d.x; if (Math.abs(dx) > 5) d.moved = true;
       if (!d.moved) return;
+      if (two) { self.setState({ mdDragging: true, mdPair: Math.max(0, Math.min(self.mdPairMax(), d.p - dx / d.w * 100 / 50.6)) }); return; }
       self.setState({ mdDragging: true, mdScroll: Math.max(st.min, Math.min(st.max, d.s - dx / d.w * 100)) });
     };
     var up = function () {
       window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up);
       if (!d.moved) return;
       self.justDragged = true; setTimeout(function () { self.justDragged = false; }, 50);
+      if (two) { self.mdSnapPair(); return; }
       var c = self.state.mdScroll + 50, best = st.order[0], bd = 1e9;
       st.order.forEach(function (a) { var p = st.pos[a], dd = Math.abs(p.x + p.w / 2 - c); if (dd < bd) { bd = dd; best = a; } });
       self.setState({ mdDragging: false, mdFocus: best, mdScroll: self.mdReveal(best, self.state.mdScroll) });
@@ -144,7 +162,7 @@ export class DemoLogic extends Component {
       var p, z, foc = false;
       if (mode === 'off') { p = messy[a].slice(); z = a === s.mdTop ? 9 : p[4]; }
       else if (mode === 'strip') { var q = st.pos[a]; p = [q.x - s.mdScroll, 3, q.w, 92]; foc = a === s.mdFocus; z = foc ? 3 : 1; }
-      else if (mode === 'two') { p = a === 'Code' ? [1, 3, 48.4, 92] : a === 'Browser' ? [50.6, 3, 48.4, 92] : park(i); foc = a === 'Code'; z = 2; }
+      else if (mode === 'two') { p = [1 + (i - s.mdPair) * 50.6, 3, 48.4, 92]; foc = a === s.mdFocus; z = foc ? 3 : 2; }
       else { p = a === 'Code' ? [1, 2, 48.4, 45] : a === 'Browser' ? [50.6, 2, 48.4, 45] : a === 'Music' ? [1, 50, 48.4, 45] : a === 'Mail' ? [50.6, 50, 48.4, 45] : park(i); foc = a === 'Code'; z = 2; }
       var d = APPS[a];
       return Object.assign({ l: p[0] + '%', t: p[1] + '%', w: p[2] + '%', h: p[3] + '%', z: z,
@@ -158,7 +176,7 @@ export class DemoLogic extends Component {
     });
   }
   reduced() { return !!(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
-  dims(st) { var dh = Math.min(470, Math.max(240, st.Hs - 500)), scale = Math.min(1, dh / this.H); return { dh: dh, scale: scale, VW: st.W / scale }; }
+  dims(st) { var dh = Math.min(470, Math.max(st.W <= 720 ? 220 : 240, st.Hs - (st.W <= 720 ? 580 : 500))), scale = Math.min(1, dh / this.H); return { dh: dh, scale: scale, VW: st.W / scale }; }
   colOf(cols, a) { for (var i = 0; i < cols.length; i++) if (cols[i].apps.indexOf(a) >= 0) return i; return -1; }
   geom(cols, VW) {
     var self = this, x = 0, g = {};
@@ -174,6 +192,14 @@ export class DemoLogic extends Component {
     if (ci >= 0 && !st.paused) { var c = cols[ci], l = c.x - this.M, r = c.x + c.px + this.M; if (l < scroll) scroll = l; else if (r > scroll + d.VW) scroll = r - d.VW; }
     this.setState(Object.assign({}, patch, { cols: cols, scroll: scroll }));
   }
+  // The demo starts on the last window that fits on screen, so the first "focus the next window"
+  // always scrolls the strip, whatever the screen width.
+  startFocus(VW) {
+    var cols = this.startCols(), M = this.M, f = cols[0].apps[0];
+    this.geom(cols, VW);
+    cols.forEach(function (c, i) { if (i < cols.length - 1 && c.x + c.px + M <= VW) f = c.apps[0]; });
+    return f;
+  }
   focusStep(dir) { var cols = this.state.cols, i = this.colOf(cols, this.state.focus), n = Math.max(0, Math.min(cols.length - 1, i + dir)); this.commit({ focus: cols[n].apps[0] }); }
   act(name) {
     var s = this.state, self = this, cols = s.cols.map(function (c) { return { apps: c.apps.slice(), w: c.w }; }), i;
@@ -188,8 +214,8 @@ export class DemoLogic extends Component {
       return;
     }
     if (name === 'pause') return this.setState({ paused: true });
-    if (name === 'resume') return this.commit({ paused: false, focus: 'Browser' });
-    if (name === 'reset') return this.commit({ cols: this.startCols(), focus: 'Browser', paused: false });
+    if (name === 'resume') return this.commit({ paused: false, focus: this.startFocus(this.dims(s).VW) });
+    if (name === 'reset') return this.commit({ cols: this.startCols(), focus: this.startFocus(this.dims(s).VW), scroll: 0, paused: false });
   }
   runStep() {
     var self = this, s = this.state; if (!s.playing) return;
@@ -204,8 +230,9 @@ export class DemoLogic extends Component {
     var el = this.stage, self = this;
     var W = el ? el.clientWidth : window.innerWidth, Hs = el ? el.clientHeight : window.innerHeight;
     if (!W || !Hs) return;
-    var first = !this.state.measured;
-    this.commit({ W: W, Hs: Hs, measured: true });
+    var first = !this.state.measured, patch = { W: W, Hs: Hs, measured: true };
+    if (first) { patch.focus = this.startFocus(this.dims(Object.assign({}, this.state, patch)).VW); patch.scroll = 0; }
+    this.commit(patch);
     // On the first measure the windows jump straight to their real size (no animation),
     // fade in, and only then start animating their moves.
     if (first) requestAnimationFrame(function () { requestAnimationFrame(function () { self.setState({ animReady: true }); }); });
@@ -265,18 +292,26 @@ export class DemoLogic extends Component {
       mini: this.miniWins(s), mdRef: this.mdRef,
       mdKey: function (e) { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); self.mdStep(e.key === 'ArrowRight' ? 1 : -1); } },
       mdDown: function (e) { self.mdPointerDown(e); },
-      mdWheel: function (e) { if (s.tileMode !== 'strip') return; var dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : (e.altKey ? e.deltaY : 0); if (!dx) return; var st = self.mdStrip(); self.setState({ mdScroll: Math.max(st.min, Math.min(st.max, s.mdScroll + dx * 0.06)) }); },
+      mdWheel: function (e) {
+        if (s.tileMode !== 'strip' && s.tileMode !== 'two') return;
+        var dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : (e.altKey ? e.deltaY : 0); if (!dx) return;
+        if (s.tileMode === 'two') {
+          self.setState({ mdDragging: true, mdPair: Math.max(0, Math.min(self.mdPairMax(), self.state.mdPair + dx * 0.0012)) });
+          clearTimeout(self.pairSnap); self.pairSnap = setTimeout(function () { self.mdSnapPair(); }, 160);
+          return;
+        }
+        var st = self.mdStrip(); self.setState({ mdScroll: Math.max(st.min, Math.min(st.max, s.mdScroll + dx * 0.06)) }); },
       mdOp: s.mdIn ? 1 : 0, mdTrayAnim: s.mdIn ? 'rwblurin 800ms cubic-bezier(.22,1,.36,1) 650ms backwards' : 'none',
-      mdCursor: s.tileMode === 'strip' ? (s.mdDragging ? 'grabbing' : 'grab') : 'default',
-      mdHint: { off: 'Messy on purpose. Open the RibbonWin menu in the corner and turn tiling on.', strip: 'Drag sideways to slide the strip. Click a window, or press \u2190 \u2192.', two: 'A layout is on. Pick Strip to go back, or click the taskbar.', four: 'A layout is on. Pick Strip to go back, or click the taskbar.' }[s.tileMode],
-      mdDock: ['Mail', 'Browser', 'Code', 'Music', 'Notes'].map(function (a) { var logos = { Mail: '/logos/outlook.svg', Browser: '/logos/edge.svg', Code: '/logos/vscode.svg', Music: '/logos/spotify.svg', Notes: '' }; var on = s.tileMode === 'off' ? a === s.mdTop : (s.tileMode === 'strip' ? a === s.mdFocus : a === 'Code'); return { name: a === 'Mail' ? 'Outlook' : a === 'Browser' ? 'Edge' : a === 'Code' ? 'VS Code' : a === 'Music' ? 'Spotify' : 'Notepad', logo: logos[a], hasLogo: !!logos[a], noLogo: !logos[a], bg: on ? 'rgba(255,255,255,0.14)' : 'transparent', barW: on ? '14px' : '6px', barBg: on ? '#ffc233' : 'rgba(255,255,255,0.55)', pick: function () { self.mdFocusApp(a); } }; }), layoutsMini: this.LAYOUTS.slice(0, 6).map(function (l) { return Object.assign({ bg: '#26305e', cell: '#ffffff' }, l); }),
+      mdCursor: s.tileMode === 'strip' || s.tileMode === 'two' ? (s.mdDragging ? 'grabbing' : 'grab') : 'default',
+      mdHint: { off: 'Messy on purpose. Open the RibbonWin menu in the corner and turn tiling on.', strip: 'Drag sideways to slide the strip. Click a window, or press \u2190 \u2192.', two: 'Two windows side by side. Drag sideways to page through the others, or pick Strip to go back.', four: 'A layout is on. Pick Strip to go back, or click the taskbar.' }[s.tileMode],
+      mdDock: ['Mail', 'Browser', 'Code', 'Music', 'Notes'].map(function (a) { var logos = { Mail: '/logos/outlook.svg', Browser: '/logos/edge.svg', Code: '/logos/vscode.svg', Music: '/logos/spotify.svg', Notes: '' }; var on = s.tileMode === 'off' ? a === s.mdTop : (s.tileMode === 'strip' || s.tileMode === 'two' ? a === s.mdFocus : a === 'Code'); return { name: a === 'Mail' ? 'Outlook' : a === 'Browser' ? 'Edge' : a === 'Code' ? 'VS Code' : a === 'Music' ? 'Spotify' : 'Notepad', logo: logos[a], hasLogo: !!logos[a], noLogo: !logos[a], bg: on ? 'rgba(255,255,255,0.14)' : 'transparent', barW: on ? '14px' : '6px', barBg: on ? '#ffc233' : 'rgba(255,255,255,0.55)', pick: function () { self.mdFocusApp(a); } }; }), layoutsMini: this.LAYOUTS.slice(0, 6).map(function (l) { return Object.assign({ bg: '#26305e', cell: '#ffffff' }, l); }),
       trayStatus: { off: 'Paused \u00b7 5 windows', strip: 'Tiling 5 windows', two: 'Layout: 2 across', four: 'Layout: 4 grid' }[s.tileMode],
       tileOnStr: s.tileMode === 'off' ? 'false' : 'true',
       switchBg: s.tileMode === 'off' ? 'transparent' : '#0f6cbd', switchBorder: s.tileMode === 'off' ? '#5c5c5c' : '#0f6cbd',
       knobBg: s.tileMode === 'off' ? '#5c5c5c' : '#ffffff', knobLeft: s.tileMode === 'off' ? '4px' : '25px',
       trayIcon: s.tileMode === 'off' ? '#8a8a8a' : '#0f6cbd', trayIcon2: s.tileMode === 'off' ? '#9a9a9a' : '#4cc2ff',
       toggleTile: function () { var on = self.state.tileMode === 'off'; self.setState({ tileMode: on ? 'strip' : 'off', mdScroll: on ? self.mdReveal(self.state.mdFocus, 0) : self.state.mdScroll }); },
-      trayLayouts: [['strip', 'Strip', '1fr 1fr 1fr', '1fr', 3], ['two', '2 across', '1fr 1fr', '1fr', 2], ['four', '4 grid', '1fr 1fr', '1fr 1fr', 4]].map(function (b) { var on = s.tileMode === b[0]; var cells = []; for (var i = 0; i < b[4]; i++) cells.push({ i: i }); return { name: b[1], cols: b[2], rows: b[3], cells: cells, pressed: on ? 'true' : 'false', bg: on ? '#e5f1fb' : '#fbfbfb', border: on ? '#0f6cbd' : '#e0e0e0', pick: function () { self.setState({ tileMode: b[0] }); } }; }),
+      trayLayouts: [['strip', 'Strip', '1fr 1fr 1fr', '1fr', 3], ['two', '2 across', '1fr 1fr', '1fr', 2], ['four', '4 grid', '1fr 1fr', '1fr 1fr', 4]].map(function (b) { var on = s.tileMode === b[0]; var cells = []; for (var i = 0; i < b[4]; i++) cells.push({ i: i }); return { name: b[1], cols: b[2], rows: b[3], cells: cells, pressed: on ? 'true' : 'false', bg: on ? '#e5f1fb' : '#fbfbfb', border: on ? '#0f6cbd' : '#e0e0e0', pick: function () { var f = self.state.mdFocus; self.setState({ tileMode: b[0], mdPair: self.mdPairFor(f, self.mdStrip().order.indexOf(f)) }); } }; }),
       playing: !stopped, stopped: stopped, playLabel: stopped ? 'Play demo' : 'Pause demo', playPressed: stopped ? 'true' : 'false',
       togglePlay: function () { self.setPlaying(stopped); if (!stopped) self.setState({ capKeys: [], capText: 'Demo paused. Click a window or use the ← → keys.' }); },
       mails: s.mails.map(function (m) { var on = m.id === sel.id; return { f: m.f, s: m.s, prev: m.b, time: m.time, ini: initials(m.f), av: m.av, weight: m.unread && !on ? 600 : 400, subColor: m.unread && !on ? '#0f6cbd' : '#242424', bg: on ? '#cfe4fa' : 'transparent', bar: m.unread && !on ? 'inset 3px 0 #0f6cbd' : 'none', anim: m.id === s.freshId ? 'rwfresh 1.6s ease' : 'none', pick: function () { var list = s.mails.map(function (x) { return x.id === m.id ? Object.assign({}, x, { unread: false }) : x; }); self.setState({ mailSel: m.id, mails: list }); } }; }),
