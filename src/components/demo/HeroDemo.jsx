@@ -1,5 +1,6 @@
 import { Fragment } from 'preact';
 import { DemoLogic } from './logic.js';
+import { STORE_URL } from '../../lib/site';
 
 // Generated from the Claude Design canvas (LiveDemo board), then kept by hand.
 export default class HeroDemo extends DemoLogic {
@@ -39,7 +40,7 @@ export default class HeroDemo extends DemoLogic {
         <a href="#how" class="rw-hide-m" style="text-decoration: none; color: #ffffff">How it works</a>
         <a href="#features" class="rw-hide-m" style="text-decoration: none; color: #ffffff">Features</a>
         <a href="#faq" class="rw-hide-m" style="text-decoration: none; color: #ffffff">Questions</a>
-        <a href="#get" style={`display: inline-flex; align-items: center; min-height: 44px; padding: 10px 16px; border-radius: 10px; background: ${v.accent}; color: #0e1430; font-weight: 600; text-decoration: none`}>Get it free</a>
+        <a href={STORE_URL} style={`display: inline-flex; align-items: center; min-height: 44px; padding: 10px 16px; border-radius: 10px; background: ${v.accent}; color: #0e1430; font-weight: 600; text-decoration: none`}>Get it free</a>
       </nav>
     </header>
 
@@ -47,7 +48,7 @@ export default class HeroDemo extends DemoLogic {
       <h1 style="margin: 0; font: 700 clamp(36px, 4.8vw, 74px)/0.95 'Familjen Grotesk', sans-serif; letter-spacing: -0.035em; text-wrap: balance"><span class="rw-w" style="animation-delay: 120ms">Keep</span> <span class="rw-w" style="animation-delay: 190ms">every</span> <span class="rw-w" style="animation-delay: 260ms">window</span> <span class="rw-w" style="animation-delay: 330ms">full</span> <span class="rw-w" style="animation-delay: 400ms">size.</span> <span class="rw-w" style="animation-delay: 470ms">Scroll</span> <span class="rw-w" style="animation-delay: 540ms">between</span> <span class="rw-w" style="animation-delay: 610ms">them.</span></h1>
       <p class="rw-hide-m rw-rise" style="animation-delay: 720ms; margin: 16px 0 0; font-size: clamp(16px, 1.35vw, 19px); line-height: 1.5; max-width: 480px; color: #e8e8f2">RibbonWin lines up your apps side by side on one strip. A new window opens next to the one you're using, and the rest keep their size.</p>
       <div class="rw-rise" style="animation-delay: 880ms; display: flex; gap: 16px; align-items: center; margin-top: 26px; flex-wrap: wrap">
-        <a href="#get" style={`display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 12px 20px; border-radius: 10px; background: ${v.accent}; color: #0e1430; font-weight: 600; font-size: 16px; text-decoration: none`}>
+        <a href={STORE_URL} style={`display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 12px 20px; border-radius: 10px; background: ${v.accent}; color: #0e1430; font-weight: 600; font-size: 16px; text-decoration: none`}>
           <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect width="8" height="8" fill="#0e1430"></rect><rect x="10" width="8" height="8" fill="#0e1430"></rect><rect y="10" width="8" height="8" fill="#0e1430"></rect><rect x="10" y="10" width="8" height="8" fill="#0e1430"></rect></svg>
           <span style="display: flex; flex-direction: column"><span style="font-weight: 500; font-size: 11px; color: #3a3f5c">Get it from the</span>Microsoft Store</span>
         </a>

@@ -1,4 +1,5 @@
 ---
+import { STORE_URL } from '../lib/site';
 interface Props { current?: string }
 const { current } = Astro.props;
 ---
@@ -10,6 +11,6 @@ const { current } = Astro.props;
     <nav aria-label="Main" style="display: flex; gap: 24px; align-items: center; flex-wrap: wrap; font-size: 14px">
       <a href="/" class="rw-hide-m" style="color: #0e1430; text-decoration: none">Home</a>
       <a href="/support/" style="color: #0e1430; text-decoration: none">Support</a>
-      <a href="/#get" style="display: inline-flex; align-items: center; min-height: 44px; padding: 10px 16px; border-radius: 10px; background: #ffc233; color: #0e1430; font-weight: 600; text-decoration: none">Get it free</a>
+      <a href={STORE_URL} style="display: inline-flex; align-items: center; min-height: 44px; padding: 10px 16px; border-radius: 10px; background: #ffc233; color: #0e1430; font-weight: 600; text-decoration: none">Get it free</a>
     </nav>
   </header>
