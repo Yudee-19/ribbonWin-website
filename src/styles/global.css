@@ -26,8 +26,9 @@ a{color:#0f5fb3}a:hover{color:#0e1430}
 .rw-cap-card p{font-size:13px!important;min-height:2.6em!important}
 .rw-sec{padding-top:72px!important;padding-left:16px!important;padding-right:16px!important}
 .rw-sec h2{font-size:34px!important;line-height:1.05!important}
-.rw-md{height:540px!important;margin-top:24px!important;border-radius:14px!important}
-.rw-md-area{top:136px!important}
+/* Messy desktop on phones: the tray sits on top (it ends at 158px), then a landscape desktop (about 16:10) above the taskbar. */
+.rw-md{height:calc(208px + (100vw - 32px) * .62)!important;margin-top:24px!important;border-radius:14px!important}
+.rw-md-area{top:168px!important}
 .rw-md-hint{display:none!important}
 .rw-tray{left:10px!important;right:10px!important;top:10px!important;bottom:auto!important;width:auto!important;padding:12px!important}
 .rw-tray button:not([role=switch]){min-height:40px!important}

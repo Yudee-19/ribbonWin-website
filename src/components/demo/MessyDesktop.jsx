@@ -5,8 +5,17 @@ import { DemoLogic } from './logic.js';
 export default class MessyDesktop extends DemoLogic {
   // The messy desktop needs no timers or autoplay: it only reacts to clicks, drags and keys.
   // Its windows rise in once, the first time the desktop scrolls into view.
+  // On phones the desktop is drawn at a laptop-like width and scaled down to fit, like a screenshot,
+  // so the windows keep their proportions instead of squeezing into a 340px-wide box.
+  fitPhone() {
+    var el = this.mdEl, w = el ? el.clientWidth : 0;
+    var s = (w && window.innerWidth <= 720) ? Math.min(1, w / this.PHONE_W) : 1;
+    if (Math.abs(s - (this.state.mdScale || 1)) > 0.001) this.setState({ mdScale: s });
+  }
   componentDidMount() {
     var self = this;
+    this.PHONE_W = 640;
+    this.fitPhone(); this.onFit = function () { self.fitPhone(); }; window.addEventListener('resize', this.onFit);
     if (this.reduced() || typeof IntersectionObserver === 'undefined') { this.setState({ mdIn: true }); return; }
     this.io = new IntersectionObserver(function (entries) {
       if (entries.some(function (e) { return e.isIntersecting; })) { self.setState({ mdIn: true }); self.io.disconnect(); }
@@ -14,10 +23,11 @@ export default class MessyDesktop extends DemoLogic {
     var target = this.mdEl || (this.base && this.base.querySelector && this.base.querySelector('.rw-md-area')) || this.base;
     if (target) this.io.observe(target); else this.setState({ mdIn: true });
   }
-  componentWillUnmount() { if (this.io) this.io.disconnect(); }
+  componentWillUnmount() { if (this.io) this.io.disconnect(); window.removeEventListener('resize', this.onFit); }
 
   render() {
     const v = this.renderVals();
+    const ms = this.state.mdScale || 1;
     return (
       <>
 <section class="rw-sec" id="how" aria-label="Try it on a messy desktop" style="background: linear-gradient(180deg, #1b1d45 0%, #2c2f63 18%, #5a4f8f 40%, #c9a3c4 72%, #f6f3f8 100%); padding: 110px clamp(20px, 5vw, 80px) 40px">
@@ -29,6 +39,7 @@ export default class MessyDesktop extends DemoLogic {
         <img src="/images/photo-5.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover" />
         <div ref={v.mdRef} class="rw-md-area" tabIndex="0" role="group" aria-label="Demo desktop. Drag sideways to slide the strip, click a window to focus it, or use the left and right arrow keys." onKeyDown={v.mdKey} onPointerDown={v.mdDown} onWheel={v.mdWheel} style={`position: absolute; left: 0; right: 0; top: 0; bottom: 40px; touch-action: pan-y; cursor: ${v.mdCursor}; outline: none`}>
           <div class="rw-md-hint" style="position: absolute; z-index: 15; left: 14px; top: 14px; max-width: calc(100% - 28px); padding: 7px 12px; border-radius: 999px; background: rgba(14,20,48,0.62); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); color: #ffffff; font-size: 13px; pointer-events: none">{v.mdHint}</div>
+          <div class="rw-md-stage" style={`position: absolute; left: 0; top: 0; width: ${100 / ms}%; height: ${100 / ms}%; transform: scale(${ms}); transform-origin: 0 0`}>
           {(v.mini).map((w, i) => (<Fragment key={i}>
             <div data-anim onClick={w.pick} style={`position: absolute; left: ${w.l}; top: ${w.t}; width: ${w.w}; height: ${w.h}; z-index: ${w.z}; opacity: ${w.op}; animation: ${w.ent}; transition: ${w.tr}; display: flex; flex-direction: column; border-radius: 8px; overflow: hidden; background: ${w.bg}; box-shadow: ${w.shadow}; user-select: none`}>
               <div style={`height: 26px; flex: none; display: flex; align-items: center; gap: 7px; padding-left: 10px; font-size: 11px; background: ${w.bar}; color: ${w.barText}`}>{(w.hasLogo) && (<Fragment><img src={w.logo} alt="" style="width: 13px; height: 13px; object-fit: contain" /></Fragment>)}{(w.noLogo) && (<Fragment><span style={`width: 11px; height: 11px; border-radius: 3px; background: ${w.icon}`}></span></Fragment>)}<span style="flex: 1; white-space: nowrap; overflow: hidden">{w.title}</span><span aria-hidden="true" style="padding-right: 10px; letter-spacing: 9px; font-size: 10px">–□✕</span></div>
@@ -45,6 +56,7 @@ export default class MessyDesktop extends DemoLogic {
               </div>
             </div>
           </Fragment>))}
+          </div>
         </div>
 
         <div class="rw-tray" data-anim style={`opacity: ${v.mdOp}; animation: ${v.mdTrayAnim}; position: absolute; z-index: 20; right: 14px; bottom: 52px; width: 300px; max-width: calc(100% - 28px); padding: 16px; border-radius: 10px; background: rgba(243,243,243,0.94); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); box-shadow: 0 0 0 1px rgba(0,0,0,.1), 0 24px 48px -20px rgba(0,0,0,.55); color: #1b1b1b`}>
@@ -73,7 +85,7 @@ export default class MessyDesktop extends DemoLogic {
               <span style={`position: absolute; bottom: 1px; left: 50%; height: 3px; border-radius: 2px; transform: translateX(-50%); width: ${d.barW}; background: ${d.barBg}`}></span>
             </button>
           </Fragment>))}
-          <span style="position: absolute; right: 14px; display: flex; align-items: center; gap: 8px; color: #ffffff; font-size: 11px"><svg width="16" height="14" viewBox="0 0 22 20" aria-hidden="true"><rect x="0" y="2" width="6" height="16" rx="2" fill={v.trayIcon2} opacity=".7"></rect><rect x="8" y="0" width="8" height="20" rx="2" fill={v.trayIcon2}></rect><rect x="18" y="2" width="4" height="16" rx="2" fill={v.trayIcon2} opacity=".7"></rect></svg>9:41</span>
+          <span class="rw-hide-m" style="position: absolute; right: 14px; display: flex; align-items: center; gap: 8px; color: #ffffff; font-size: 11px"><svg width="16" height="14" viewBox="0 0 22 20" aria-hidden="true"><rect x="0" y="2" width="6" height="16" rx="2" fill={v.trayIcon2} opacity=".7"></rect><rect x="8" y="0" width="8" height="20" rx="2" fill={v.trayIcon2}></rect><rect x="18" y="2" width="4" height="16" rx="2" fill={v.trayIcon2} opacity=".7"></rect></svg>9:41</span>
         </div>
       </div>
     </div>
